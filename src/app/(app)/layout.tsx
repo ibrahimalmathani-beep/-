@@ -19,7 +19,7 @@ export default async function AppLayout({ children }: { children: React.ReactNod
               <span aria-hidden className="text-2xl leading-none">☰</span>
               <span className="hidden sm:inline">القائمة</span>
             </summary>
-            <nav className="absolute right-0 top-12 w-72 rounded-2xl bg-white p-3 text-ink shadow-2xl">
+            <nav className="absolute right-0 top-12 max-h-[calc(100dvh-4.5rem)] w-72 overflow-y-auto overscroll-contain rounded-2xl bg-white p-3 text-ink shadow-2xl">
               {nav.map((g) => (
                 <div key={g.group} className="mb-2">
                   <p className="px-2 pb-1 text-sm text-stone-500">{g.group}</p>

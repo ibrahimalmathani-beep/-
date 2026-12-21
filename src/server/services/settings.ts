@@ -3,7 +3,7 @@ import { prisma } from "../db";
 import { writeAudit } from "../audit";
 import { assertCan, type Actor } from "../permissions";
 
-export const SETTING_DEFAULTS = { monthlyReportAutoSend: true } as const;
+export const SETTING_DEFAULTS: { monthlyReportAutoSend: boolean } = { monthlyReportAutoSend: true };
 export type SettingKey = keyof typeof SETTING_DEFAULTS;
 
 export async function getSetting<K extends SettingKey>(key: K): Promise<(typeof SETTING_DEFAULTS)[K]> {
