@@ -51,7 +51,7 @@ test("Excel summary has a row per tailor; dashboard flags negative balances", as
   await entry(b.id, m.id, "2026-12-05T10:00:00Z", "WITHDRAWAL", 0, -80000);
   const buf = await exportMonthlySummaryXlsx(actorOf(m), "2026-12");
   const wb = new ExcelJS.Workbook();
-  await wb.xlsx.load(buf);
+  await wb.xlsx.load(buf as never);
   expect(wb.worksheets[0].rowCount).toBe(3); // header + 2
   const d = await getDashboard(actorOf(m));
   expect(d.negativeBalances).toEqual([{ tailorId: b.id, name: "خالد", amountHalalas: -80000 }]);
