@@ -1,0 +1,23 @@
+@import "tailwindcss";
+
+@theme {
+  --font-sans: var(--font-gamila), system-ui, sans-serif;
+  --color-indigo-brand: #1F2A55;
+  --color-thread: #E06A4E;
+  --color-cream: #F5F0E6;
+  --color-ink: #1b1f2e;
+}
+
+body {
+  background: var(--color-cream);
+  color: var(--color-ink);
+  line-height: 1.7;
+}
+
+/* Running stitch divider — the brand's graphic device */
+.stitch {
+  height: 4px;
+  background-image: linear-gradient(to left, var(--color-thread) 60%, transparent 60%);
+  background-size: 14px 4px;
+  border-radius: 2px;
+}
