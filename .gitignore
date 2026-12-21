@@ -47,3 +47,6 @@ next-env.d.ts
 /playwright-report
 /backups
 !.env.example
+
+# optional proxy/corporate CA for docker builds (see Dockerfile)
+/docker/extra-ca/*.crt

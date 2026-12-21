@@ -65,6 +65,7 @@ export async function reviewProduction(actor: Actor, entryId: string, decision: 
   assertCan(actor, "production.review");
   const entry = await prisma.productionEntry.findUnique({ where: { id: entryId }, include: { lines: true } });
   if (!entry) throw new DomainError("NOT_FOUND");
+  if (entry.tailorId === actor.id) throw new DomainError("FORBIDDEN", "لا يمكنك مراجعة إنتاجك بنفسك");
   if (entry.status !== "PENDING") throw new DomainError("ALREADY_REVIEWED");
   const reason = decision.reason?.trim() || "";
 
@@ -134,7 +135,7 @@ export type EntryWithLines = ProductionEntry & { lines: ProductionLine[]; tailor
 
 export async function listPendingProduction(actor: Actor): Promise<EntryWithLines[]> {
   assertCan(actor, "production.review");
-  const rows = await prisma.productionEntry.findMany({ where: { status: "PENDING" }, include: { lines: true }, orderBy: { createdAt: "asc" } });
+  const rows = await prisma.productionEntry.findMany({ where: { status: "PENDING", tailorId: { not: actor.id } }, include: { lines: true }, orderBy: { createdAt: "asc" } });
   return withTailorNames(rows);
 }
 

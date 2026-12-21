@@ -48,6 +48,17 @@ describe("submit", () => {
 });
 
 describe("review", () => {
+  test("nobody approves their own production, even holding both permissions", async () => {
+    const { item } = await setup();
+    const m = await makeUser({ role: "MANAGER" });
+    const e = await submitProduction(actorOf(m), { lines: [{ itemId: item.id, qty: 5 }] });
+    const [line] = await prisma.productionLine.findMany({ where: { entryId: e.id } });
+    await expect(reviewProduction(actorOf(m), e.id, { action: "approve", lines: [{ lineId: line.id, qtyApproved: 5, unitPriceHalalas: 1500 }] }))
+      .rejects.toMatchObject({ code: "FORBIDDEN" });
+    expect(await prisma.ledgerEntry.count()).toBe(0);
+    expect((await listPendingProduction(actorOf(m))).map((x) => x.id)).not.toContain(e.id);
+  });
+
   test("approve 10 × 15.00 → ledger + balance + notification", async () => {
     const { tailor, sup, item } = await setup();
     const e = await submitProduction(actorOf(tailor), { lines: [{ itemId: item.id, qty: 10 }] });

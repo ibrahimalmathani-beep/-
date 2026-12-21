@@ -90,3 +90,12 @@ test("invalid amount", async () => {
   await expect(requestWithdrawal(actorOf(t), { amount: "0" })).rejects.toMatchObject({ code: "VALIDATION" });
   await expect(requestWithdrawal(actorOf(t), { amount: "abc" })).rejects.toMatchObject({ code: "VALIDATION" });
 });
+
+test("nobody approves their own withdrawal", async () => {
+  const { s, m } = await setup();
+  await credit(m.id, 10, 1000, s.id);
+  const w = await requestWithdrawal(actorOf(m), { amount: "50" });
+  await expect(decideWithdrawal(actorOf(m), w.id, { action: "approve" })).rejects.toMatchObject({ code: "FORBIDDEN" });
+  expect((await prisma.withdrawalRequest.findUniqueOrThrow({ where: { id: w.id } })).status).toBe("PENDING");
+  expect((await decideWithdrawal(actorOf(s), w.id, { action: "approve" })).status).toBe("APPROVED");
+});

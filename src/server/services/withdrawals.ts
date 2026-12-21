@@ -63,6 +63,7 @@ export async function decideWithdrawal(
       throw new DomainError(exists ? "ALREADY_REVIEWED" : "NOT_FOUND");
     }
     const w = await tx.withdrawalRequest.findUniqueOrThrow({ where: { id } });
+    if (w.tailorId === actor.id) throw new DomainError("FORBIDDEN", "لا يمكنك البت في طلبك بنفسك"); // rolls back the claim
     if (decision.action === "reject") {
       await writeAudit(tx, { actorId: actor.id, action: "withdrawal.reject", entity: "WithdrawalRequest", entityId: id, data: { note } });
       await notify(tx, "withdrawal.rejected", { amountHalalas: w.amountHalalas, note, actorName: actor.name }, { userIds: [w.tailorId] });
