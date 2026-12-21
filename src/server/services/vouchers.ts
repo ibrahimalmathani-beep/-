@@ -35,13 +35,17 @@ export async function issueVoucher(
 export async function getVoucher(actor: Actor, id: string): Promise<Voucher> {
   const v = await prisma.voucher.findUnique({ where: { id } });
   if (!v) throw new DomainError("NOT_FOUND");
-  if (v.tailorId !== actor.id && !can(actor, "vouchers.view_all")) throw new DomainError("FORBIDDEN");
+  if (v.tailorId !== actor.id && v.approvedById !== actor.id && !can(actor, "vouchers.view_all")) throw new DomainError("FORBIDDEN");
   return v;
 }
 
 export async function listVouchers(actor: Actor, opts: { tailorId?: string; take?: number } = {}): Promise<Voucher[]> {
-  const tailorId = can(actor, "vouchers.view_all") ? opts.tailorId : actor.id;
-  return prisma.voucher.findMany({ where: { tailorId }, orderBy: { createdAt: "desc" }, take: opts.take ?? 100 });
+  const where = can(actor, "vouchers.view_all")
+    ? { tailorId: opts.tailorId }
+    : opts.tailorId && opts.tailorId !== actor.id
+      ? { tailorId: opts.tailorId, approvedById: actor.id } // staff without view_all: only what they approved
+      : { tailorId: actor.id };
+  return prisma.voucher.findMany({ where, orderBy: { createdAt: "desc" }, take: opts.take ?? 100 });
 }
 
 export function voucherFileName(v: Voucher): string {

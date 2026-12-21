@@ -1,7 +1,7 @@
 import { beforeEach, expect, test } from "vitest";
 import { readFileSync, rmSync } from "node:fs";
 import { prisma } from "@/server/db";
-import { ensureVoucherPdf, getVoucher, issueVoucher } from "@/server/services/vouchers";
+import { ensureVoucherPdf, getVoucher, issueVoucher, listVouchers } from "@/server/services/vouchers";
 import { postEntry } from "@/server/services/ledger";
 import { actorOf, makeUser, resetDb } from "../helpers/db";
 
@@ -43,6 +43,17 @@ test("tailor sees own voucher only; vouchers.view_all sees any", async () => {
   expect((await getVoucher(actorOf(t), v.id)).id).toBe(v.id);
   await expect(getVoucher(actorOf(other), v.id)).rejects.toMatchObject({ code: "FORBIDDEN" });
   expect((await getVoucher(actorOf(m), v.id)).id).toBe(v.id);
+});
+
+test("a supervisor sees vouchers they approved, not others'", async () => {
+  const t = await makeUser({ role: "TAILOR" });
+  const s1 = await makeUser({ role: "SUPERVISOR" });
+  const s2 = await makeUser({ role: "SUPERVISOR" });
+  const mine = await issue("DEDUCTION", t.id, s1.id);
+  const theirs = await issue("DEDUCTION", t.id, s2.id);
+  expect((await getVoucher(actorOf(s1), mine.id)).id).toBe(mine.id);
+  await expect(getVoucher(actorOf(s1), theirs.id)).rejects.toMatchObject({ code: "FORBIDDEN" });
+  expect((await listVouchers(actorOf(s1), { tailorId: t.id })).map((v) => v.id)).toEqual([mine.id]);
 });
 
 test("ensureVoucherPdf writes a PDF once and re-renders after cancellation", async () => {

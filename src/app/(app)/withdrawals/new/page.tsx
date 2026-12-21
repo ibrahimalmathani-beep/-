@@ -7,10 +7,10 @@ import { requestWithdrawalAction } from "@/app/actions/tailor";
 import { ActionForm, SubmitButton } from "@/components/ActionForm";
 import { Amount, Field, Page, Section, Select, TextArea } from "@/components/ui";
 
-export default async function NewWithdrawal({ searchParams }: { searchParams: Promise<{ tailor?: string; sent?: string }> }) {
+export default async function NewWithdrawal({ searchParams }: { searchParams: Promise<{ tailor?: string; sent?: string; onbehalf?: string }> }) {
   const actor = await getActor();
   const sp = await searchParams;
-  const onBehalf = can(actor, "withdrawal.approve") && (!!sp.tailor || !can(actor, "withdrawal.request"));
+  const onBehalf = can(actor, "withdrawal.approve") && (!!sp.tailor || !!sp.onbehalf || !can(actor, "withdrawal.request"));
   if (onBehalf) {
     const tailors = await listTailors();
     return (

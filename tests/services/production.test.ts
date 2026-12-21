@@ -162,4 +162,11 @@ describe("ledger", () => {
     expect(st.closing).toBe(6000);
     await expect(getStatement(actorOf(other), tailor.id)).rejects.toMatchObject({ code: "FORBIDDEN" });
   });
+
+  test("statement: supervisors (no reports.view) can read a tailor's statement", async () => {
+    const { tailor, sup } = await setup();
+    expect(sup.permissions).not.toContain("reports.view");
+    const st = await getStatement(actorOf(sup), tailor.id);
+    expect(st.entries).toEqual([]);
+  });
 });

@@ -14,7 +14,7 @@ export const LEDGER_LABELS: Record<LedgerType, string> = {
   REVERSAL: "عكس حركة",
 };
 
-const REVERSE_PERMISSION: Record<Exclude<LedgerType, "REVERSAL">, Permission> = {
+export const REVERSE_PERMISSION: Record<Exclude<LedgerType, "REVERSAL">, Permission> = {
   PRODUCTION: "production.review",
   DAMAGE: "damage.record",
   FINE: "fine.record",
@@ -71,8 +71,11 @@ export async function getBalance(
   };
 }
 
+/** Staff who act on tailors' money need to see their statements; tailors see only their own. */
+const STATEMENT_READERS: Permission[] = ["reports.view", "production.review", "withdrawal.approve", "settlement.perform", "damage.record", "fine.record"];
+
 export function assertCanReadTailor(actor: Actor, tailorId: string): void {
-  if (actor.id !== tailorId && !can(actor, "reports.view")) throw new DomainError("FORBIDDEN");
+  if (actor.id !== tailorId && !STATEMENT_READERS.some((p) => can(actor, p))) throw new DomainError("FORBIDDEN");
 }
 
 export type StatementRow = LedgerEntry & { runningHalalas: number; reversed: boolean };
