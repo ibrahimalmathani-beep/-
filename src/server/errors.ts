@@ -9,7 +9,8 @@ export type ErrorCode =
   | "NOTHING_TO_SETTLE"
   | "ALREADY_REVERSED"
   | "LAST_ADMIN"
-  | "INVALID_CREDENTIALS";
+  | "INVALID_CREDENTIALS"
+  | "TOO_MANY_ATTEMPTS";
 
 export class DomainError extends Error {
   constructor(public code: ErrorCode, message?: string) {

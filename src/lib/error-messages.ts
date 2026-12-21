@@ -12,4 +12,5 @@ export const ERROR_MESSAGES: Record<ErrorCode, string> = {
   ALREADY_REVERSED: "تم إلغاء هذه الحركة مسبقًا.",
   LAST_ADMIN: "لا يمكن إزالة آخر مدير للنظام. أضف مديرًا آخر أولًا.",
   INVALID_CREDENTIALS: "رقم الجوال أو كلمة المرور غير صحيحة.",
+  TOO_MANY_ATTEMPTS: "محاولات كثيرة خاطئة. انتظر ربع ساعة ثم حاول، أو اطلب من المدير إعادة تعيين كلمة المرور.",
 };

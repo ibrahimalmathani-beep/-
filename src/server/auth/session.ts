@@ -11,12 +11,30 @@ export const SESSION_DAYS = 30;
 
 const sha = (t: string) => createHash("sha256").update(t).digest("hex");
 
-export async function login(phone: string, password: string): Promise<{ token: string; user: User }> {
+/** Brute-force guard, per phone number: MAX_FAILS wrong passwords within WINDOW lock that number for WINDOW.
+ *  In memory: the web app runs as one process; a restart clears it. */
+const MAX_FAILS = 5;
+const WINDOW_MS = 15 * 60_000;
+const attempts = new Map<string, { fails: number; firstAt: number; lockedUntil: number }>();
+
+export function resetLoginThrottle(): void {
+  attempts.clear();
+}
+
+export async function login(phone: string, password: string, now = Date.now()): Promise<{ token: string; user: User }> {
   const p = normalizePhone(phone);
+  const key = p ?? phone.trim();
+  const a = attempts.get(key);
+  if (a && a.lockedUntil > now) throw new DomainError("TOO_MANY_ATTEMPTS");
   const user = p ? await prisma.user.findUnique({ where: { phone: p } }) : null;
   if (!user || !user.active || !(await verifyPassword(password, user.passwordHash))) {
+    const cur = a && now - a.firstAt < WINDOW_MS && a.lockedUntil <= now ? a : { fails: 0, firstAt: now, lockedUntil: 0 };
+    cur.fails += 1;
+    if (cur.fails >= MAX_FAILS) cur.lockedUntil = now + WINDOW_MS;
+    attempts.set(key, cur);
     throw new DomainError("INVALID_CREDENTIALS");
   }
+  attempts.delete(key);
   const token = randomBytes(32).toString("base64url");
   await prisma.session.create({
     data: { tokenHash: sha(token), userId: user.id, expiresAt: new Date(Date.now() + SESSION_DAYS * 86_400_000) },
