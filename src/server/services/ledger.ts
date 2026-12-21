@@ -142,3 +142,15 @@ export async function reverseEntry(actor: Actor, entryId: string, reason: string
     return rev;
   });
 }
+
+/** Serialize money-moving operations per tailor for the rest of the transaction. */
+export async function lockTailor(tx: Db, tailorId: string): Promise<void> {
+  await tx.$executeRaw`SELECT pg_advisory_xact_lock(hashtext(${tailorId}))`;
+}
+
+/** Throws VALIDATION unless the user is an active production.submit holder. */
+export async function assertIsTailor(tx: Db, tailorId: string): Promise<{ id: string; name: string }> {
+  const u = await tx.user.findUnique({ where: { id: tailorId }, select: { id: true, name: true, active: true, permissions: true } });
+  if (!u || !u.active || !u.permissions.includes("production.submit")) throw new DomainError("VALIDATION", "المستخدم ليس خياطًا");
+  return u;
+}

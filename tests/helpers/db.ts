@@ -44,3 +44,10 @@ export async function makeItem(name?: string, priceHalalas = 1500) {
 export function actorOf(u: User) {
   return { id: u.id, name: u.name, permissions: u.permissions as never[] };
 }
+
+/** Give a tailor an approved production balance directly in the ledger. */
+export async function credit(tailorId: string, pieces: number, unitHalalas: number, byId: string) {
+  return prisma.ledgerEntry.create({
+    data: { tailorId, type: "PRODUCTION", pieces, amountHalalas: pieces * unitHalalas, createdById: byId, itemName: "ثوب" },
+  });
+}
