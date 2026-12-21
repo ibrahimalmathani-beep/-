@@ -20,7 +20,7 @@ async function writeKey(key: string, value: unknown) {
 }
 
 /** Baileys auth state persisted in Postgres (survives container restarts). */
-async function useDbAuthState() {
+async function loadDbAuthState() {
   const creds: AuthenticationCreds = (await readKey("creds")) ?? initAuthCreds();
   return {
     state: {
@@ -61,7 +61,7 @@ export class BaileysChannel implements MessageChannel {
   async start(): Promise<void> {
     this.stopped = false;
     await recordConnectionState("connecting");
-    const { state, saveCreds } = await useDbAuthState();
+    const { state, saveCreds } = await loadDbAuthState();
     const { version } = await fetchLatestBaileysVersion().catch(() => ({ version: undefined }));
     const sock = makeWASocket({ auth: state, version, logger: this.log as never, printQRInTerminal: false, browser: ["Sahab", "Chrome", "1.0"], markOnlineOnConnect: false });
     this.sock = sock;
