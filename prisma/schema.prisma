@@ -1,0 +1,260 @@
+generator client {
+  provider = "prisma-client-js"
+}
+
+datasource db {
+  provider = "postgresql"
+  url      = env("DATABASE_URL")
+}
+
+enum RoleLabel {
+  TAILOR
+  SUPERVISOR
+  MANAGER
+}
+
+enum ProductionStatus {
+  PENDING
+  APPROVED
+  ADJUSTED
+  REJECTED
+  CANCELLED
+}
+
+enum LedgerType {
+  PRODUCTION
+  DAMAGE
+  FINE
+  WITHDRAWAL
+  SETTLEMENT
+  REVERSAL
+}
+
+enum VoucherType {
+  PAYMENT
+  DEDUCTION
+  SETTLEMENT
+}
+
+enum WithdrawalStatus {
+  PENDING
+  APPROVED
+  REJECTED
+}
+
+enum DecisionScope {
+  ALL
+  SPECIFIC
+}
+
+enum OutboxStatus {
+  PENDING
+  SENT
+  FAILED
+}
+
+model User {
+  id                 String    @id @default(cuid())
+  name               String
+  phone              String    @unique
+  passwordHash       String
+  roleLabel          RoleLabel
+  permissions        String[]
+  active             Boolean   @default(true)
+  mustChangePassword Boolean   @default(true)
+  whatsappEnabled    Boolean   @default(true)
+  createdAt          DateTime  @default(now())
+  sessions           Session[]
+}
+
+model Session {
+  id        String   @id @default(cuid())
+  tokenHash String   @unique
+  userId    String
+  user      User     @relation(fields: [userId], references: [id], onDelete: Cascade)
+  expiresAt DateTime
+  createdAt DateTime @default(now())
+}
+
+model Item {
+  id           String   @id @default(cuid())
+  name         String   @unique
+  priceHalalas Int
+  active       Boolean  @default(true)
+  createdAt    DateTime @default(now())
+}
+
+model ProductionEntry {
+  id         String           @id @default(cuid())
+  tailorId   String
+  dayKey     String
+  status     ProductionStatus @default(PENDING)
+  note       String?
+  reviewerId String?
+  reviewNote String?
+  reviewedAt DateTime?
+  createdAt  DateTime         @default(now())
+  lines      ProductionLine[]
+
+  @@index([status, createdAt])
+  @@index([tailorId, createdAt])
+}
+
+model ProductionLine {
+  id               String          @id @default(cuid())
+  entryId          String
+  entry            ProductionEntry @relation(fields: [entryId], references: [id], onDelete: Cascade)
+  itemId           String?
+  itemName         String
+  qtySubmitted     Int
+  qtyApproved      Int?
+  unitPriceHalalas Int?
+}
+
+model LedgerEntry {
+  id                String     @id @default(cuid())
+  tailorId          String
+  type              LedgerType
+  pieces            Int
+  amountHalalas     Int
+  itemId            String?
+  itemName          String?
+  note              String?
+  productionEntryId String?
+  withdrawalId      String?
+  reversalOfId      String?    @unique
+  createdById       String
+  createdAt         DateTime   @default(now())
+
+  @@index([tailorId, createdAt])
+}
+
+model Voucher {
+  id                  String      @id @default(cuid())
+  type                VoucherType
+  number              String      @unique
+  tailorId            String
+  amountHalalas       Int
+  description         String
+  approvedById        String
+  ledgerEntryId       String      @unique
+  balanceAfterHalalas Int
+  cancelled           Boolean     @default(false)
+  pdfPath             String?
+  createdAt           DateTime    @default(now())
+
+  @@index([tailorId, createdAt])
+}
+
+model Counter {
+  key   String @id
+  value Int
+}
+
+model WithdrawalRequest {
+  id                        String           @id @default(cuid())
+  tailorId                  String
+  amountHalalas             Int
+  reason                    String?
+  status                    WithdrawalStatus @default(PENDING)
+  availableAtRequestHalalas Int
+  overdraftAtRequest        Boolean
+  onBehalfById              String?
+  decidedById               String?
+  decisionNote              String?
+  decidedAt                 DateTime?
+  createdAt                 DateTime         @default(now())
+
+  @@index([status, createdAt])
+}
+
+model Decision {
+  id         String              @id @default(cuid())
+  title      String
+  body       String
+  scope      DecisionScope
+  issuedById String
+  archived   Boolean             @default(false)
+  createdAt  DateTime            @default(now())
+  recipients DecisionRecipient[]
+}
+
+model DecisionRecipient {
+  decisionId String
+  decision   Decision  @relation(fields: [decisionId], references: [id], onDelete: Cascade)
+  userId     String
+  readAt     DateTime?
+
+  @@id([decisionId, userId])
+}
+
+model Notification {
+  id        String    @id @default(cuid())
+  userId    String
+  event     String
+  title     String
+  body      String
+  link      String?
+  readAt    DateTime?
+  createdAt DateTime  @default(now())
+
+  @@index([userId, createdAt])
+}
+
+model OutboxMessage {
+  id              String       @id @default(cuid())
+  userId          String
+  phone           String
+  text            String
+  voucherId       String?
+  monthlyReportId String?
+  status          OutboxStatus @default(PENDING)
+  attempts        Int          @default(0)
+  nextAttemptAt   DateTime     @default(now())
+  lastError       String?
+  sentAt          DateTime?
+  createdAt       DateTime     @default(now())
+
+  @@index([status, nextAttemptAt])
+}
+
+model MonthlyReport {
+  id        String    @id @default(cuid())
+  tailorId  String
+  month     String
+  pdfPath   String?
+  sentAt    DateTime?
+  createdAt DateTime  @default(now())
+
+  @@unique([tailorId, month])
+}
+
+model Setting {
+  key   String @id
+  value Json
+}
+
+model WhatsAppState {
+  id        Int      @id @default(1)
+  status    String
+  qr        String?
+  updatedAt DateTime @updatedAt
+}
+
+model WhatsAppAuth {
+  key   String @id
+  value Json
+}
+
+model AuditLog {
+  id        String   @id @default(cuid())
+  actorId   String?
+  action    String
+  entity    String
+  entityId  String
+  data      Json
+  createdAt DateTime @default(now())
+
+  @@index([entity, entityId])
+  @@index([createdAt])
+}
