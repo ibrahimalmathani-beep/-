@@ -31,11 +31,17 @@ WHITE = "#FFFFFF"
 
 # ---------------------------------------------------------------- geometry
 BASE = 300.0
-NEEDLE_W = 30.0
+NEEDLE_W = 38.0           # wider needles carry more of the mark's weight in its upper half
 NEEDLES = [(470.0, 182.0), (402.0, 154.0), (334.0, 126.0)]  # (x, height), right to left: rising production
 TIP = (44.0, 262.0)        # where all threads meet
 DOT = (30.0, 224.0, 13.0)  # the stitch: cx, cy, r
-D_OUTER, D_INNER = 150.0, 66.0
+D_OUTER, D_INNER = 158.0, 58.0
+# stroke and scale per size: the full mark, and the simplified one for 24px and below
+SW, SW_SMALL = 8.5, 17.0
+NEEDLE_SMALL, DOT_SMALL = 1.35, 1.55
+THREAD_OFFSET = 10.0
+H_SCALE, H_RAISE = 0.96, 0.035   # horizontal lockup: mark size and lift, as a share of the name height
+V_SHIFT = 0.04                   # vertical lockup: optical shift of the mark to the left, share of width
 K, K2, LIFT = 150.0, 40.0, 0.9
 
 
@@ -53,7 +59,7 @@ def needle_path(cx, h, w=NEEDLE_W, eye=True):
 
 
 def thread_curves(per_needle):
-    offs = [-8.0, 8.0] if per_needle == 2 else [0.0]
+    offs = [-THREAD_OFFSET, THREAD_OFFSET] if per_needle == 2 else [0.0]
     starts = sorted([x + o for x, _ in NEEDLES for o in offs], reverse=True)
     n = len(starts)
     curves = []
@@ -75,19 +81,19 @@ def bez(c, t):
 
 
 def symbol_bbox(small=False):
-    sw = 10.5 if small else 5.5
+    sw = SW_SMALL if small else SW
     xs, ys = [], []
     for c in thread_curves(1 if small else 2):
         for k in range(101):
             x, y = bez(c, k / 100)
             xs += [x - sw / 2, x + sw / 2]
             ys += [y - sw / 2, y + sw / 2]
-    w = NEEDLE_W * (1.25 if small else 1)
+    w = NEEDLE_W * (NEEDLE_SMALL if small else 1)
     for x, h in NEEDLES:
         xs += [x - w / 2, x + w / 2]
         ys += [BASE - h, BASE]
     cx, cy, r = DOT
-    r = r * (1.3 if small else 1)
+    r = r * (DOT_SMALL if small else 1)
     xs += [cx - r, cx + r]
     ys += [cy - r, cy + r]
     return min(xs), min(ys), max(xs), max(ys)
@@ -112,15 +118,15 @@ def symbol(uid, style, small=False):
     else:
         ink = INDIGO if style == "mono" else WHITE
         nf = ts = dot = ink
-    sw = 10.5 if small else 5.5
+    sw = SW_SMALL if small else SW
     for c in thread_curves(1 if small else 2):
         (a, b), (c1x, c1y), (c2x, c2y), (ex, ey) = c
         out.append(f'<path d="M {a:.2f} {b:.2f} C {c1x:.2f} {c1y:.2f} {c2x:.2f} {c2y:.2f} {ex:.2f} {ey:.2f}" fill="none" '
                    f'stroke="{ts}" stroke-width="{sw}" stroke-linecap="round" pathLength="1" class="t"/>')
     for i, (x, h) in enumerate(NEEDLES):
-        out.append(f'<path d="{needle_path(x, h, NEEDLE_W * (1.25 if small else 1), eye=not small)}" fill="{nf}" fill-rule="evenodd" class="n n{i + 1}"/>')
+        out.append(f'<path d="{needle_path(x, h, NEEDLE_W * (NEEDLE_SMALL if small else 1), eye=not small)}" fill="{nf}" fill-rule="evenodd" class="n n{i + 1}"/>')
     cx, cy, r = DOT
-    out.append(f'<circle cx="{cx}" cy="{cy}" r="{r * (1.3 if small else 1):.2f}" fill="{dot}" class="s"/>')
+    out.append(f'<circle cx="{cx}" cy="{cy}" r="{r * (DOT_SMALL if small else 1):.2f}" fill="{dot}" class="s"/>')
     return defs, "".join(out), (x0, y0, x1, y1)
 
 
@@ -167,16 +173,19 @@ def horizontal(uid, style, tagline=None):
     defs, sym, (x0, y0, x1, y1) = symbol(uid, style)
     nb, nw, nh = name_block(ink, sub, tagline)
     sh = y1 - y0
-    scale = (nh * 1.0) / sh if not tagline else (nh * 0.86) / sh
+    # The mark's weight sits low (the bowl) and the name's sits high, so the mark is set a little smaller
+    # and raised: its needle tips overshoot the top of «سحاب», as pointed forms need to look aligned.
+    scale = (nh * H_SCALE) / sh if not tagline else (nh * 0.86) / sh
     sw = (x1 - x0) * scale
     gap = 64
     div_x = sw + gap
     text_x = div_x + gap
-    H = max(nh, sh * scale)
-    sy = (H - sh * scale) / 2
-    body = f'<g transform="translate(0 {sy:.1f}) scale({scale:.4f}) translate({-x0:.1f} {-y0:.1f})">{sym}</g>'
-    body += f'<rect x="{div_x - 1.5:.1f}" y="{H * .04:.1f}" width="3" height="{H * .92:.1f}" fill="{sub}" opacity=".45" class="d"/>'
-    body += f'<g transform="translate({text_x:.1f} {(H - nh) / 2:.1f})"><g class="w">{nb}</g></g>'
+    sy = -nh * H_RAISE if not tagline else (nh - sh * scale) / 2
+    top = min(0.0, sy)
+    H = max(nh, sy + sh * scale) - top
+    body = f'<g transform="translate(0 {sy - top:.1f}) scale({scale:.4f}) translate({-x0:.1f} {-y0:.1f})">{sym}</g>'
+    body += f'<rect x="{div_x - 1.5:.1f}" y="{-top + nh * .04:.1f}" width="3" height="{nh * .92:.1f}" fill="{sub}" opacity=".45" class="d"/>'
+    body += f'<g transform="translate({text_x:.1f} {-top:.1f})"><g class="w">{nb}</g></g>'
     return svg(defs, body, text_x + nw, H)
 
 
@@ -188,7 +197,8 @@ def vertical(uid, style):
     scale = nw * 0.78 / (x1 - x0)
     sw, sh = (x1 - x0) * scale, (y1 - y0) * scale
     W = max(nw, sw)
-    body = f'<g transform="translate({(W - sw) / 2:.1f} 0) scale({scale:.4f}) translate({-x0:.1f} {-y0:.1f})">{sym}</g>'
+    # optical centring: the heavy needles sit right of the bbox centre, so the mark moves left
+    body = f'<g transform="translate({(W - sw) / 2 - W * V_SHIFT:.1f} 0) scale({scale:.4f}) translate({-x0:.1f} {-y0:.1f})">{sym}</g>'
     body += f'<g transform="translate({(W - nw) / 2:.1f} {sh + 70:.1f})">{nb}</g>'
     return svg(defs, body, W, sh + 70 + nh)
 
