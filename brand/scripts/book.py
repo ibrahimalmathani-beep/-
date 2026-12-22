@@ -53,17 +53,22 @@ def construction_svg():
             f'<defs>{defs}</defs><g opacity=".16">{body}</g>{"".join(lines)}{labels}</svg>')
 
 
+_PAT = [0]
+
+
 def pattern_svg(w, h, style="mono-white", opacity=1.0, scale=0.13):
-    defs, body, (x0, y0, x1, y1) = I.symbol("pt", style)
+    _PAT[0] += 1
+    u = f"pt{_PAT[0]}"
+    defs, body, (x0, y0, x1, y1) = I.symbol(u, style)
     sw, sh = (x1 - x0) * scale, (y1 - y0) * scale
     tw, th = sw * 1.9, sh * 2.1
     return (f'<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 {w} {h}" class="field"><defs>{defs}'
-            f'<g id="ptm"><g transform="scale({scale}) translate({-x0:.1f} {-y0:.1f})">{body}</g></g>'
-            f'<pattern id="pat" width="{tw:.1f}" height="{th * 2:.1f}" patternUnits="userSpaceOnUse">'
-            f'<use href="#ptm" x="{(tw - sw) / 2:.1f}" y="{(th - sh) / 2:.1f}"/>'
-            f'<use href="#ptm" x="{(tw - sw) / 2 - tw / 2:.1f}" y="{th + (th - sh) / 2:.1f}"/>'
-            f'<use href="#ptm" x="{(tw - sw) / 2 + tw / 2:.1f}" y="{th + (th - sh) / 2:.1f}"/></pattern></defs>'
-            f'<rect width="{w}" height="{h}" fill="url(#pat)" opacity="{opacity}"/></svg>')
+            f'<g id="{u}g"><g transform="scale({scale}) translate({-x0:.1f} {-y0:.1f})">{body}</g></g>'
+            f'<pattern id="{u}p" width="{tw:.1f}" height="{th * 2:.1f}" patternUnits="userSpaceOnUse">'
+            f'<use href="#{u}g" x="{(tw - sw) / 2:.1f}" y="{(th - sh) / 2:.1f}"/>'
+            f'<use href="#{u}g" x="{(tw - sw) / 2 - tw / 2:.1f}" y="{th + (th - sh) / 2:.1f}"/>'
+            f'<use href="#{u}g" x="{(tw - sw) / 2 + tw / 2:.1f}" y="{th + (th - sh) / 2:.1f}"/></pattern></defs>'
+            f'<rect width="{w}" height="{h}" fill="url(#{u}p)" opacity="{opacity}"/></svg>')
 
 
 def glow(kind="light"):

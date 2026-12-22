@@ -37,9 +37,11 @@ TIP = (44.0, 262.0)        # where all threads meet
 DOT = (30.0, 224.0, 13.0)  # the stitch: cx, cy, r
 D_OUTER, D_INNER = 158.0, 58.0
 # stroke and scale per size: the full mark, and the simplified one for 24px and below
-SW, SW_SMALL = 8.5, 17.0
+SW, SW_SMALL = 11.0, 17.0
 NEEDLE_SMALL, DOT_SMALL = 1.35, 1.55
 THREAD_OFFSET = 10.0
+RUN, RUN_SMALL = (28.0, 11.0), (44.0, 20.0)   # running stitch: visible length, hidden length
+GATHER = 140.0                                # within this distance of the meeting point the threads are pulled tight
 H_SCALE, H_RAISE = 0.96, 0.035   # horizontal lockup: mark size and lift, as a share of the name height
 V_SHIFT = 0.04                   # vertical lockup: optical shift of the mark to the left, share of width
 K, K2, LIFT = 150.0, 40.0, 0.9
@@ -78,6 +80,21 @@ def bez(c, t):
     u = 1 - t
     return (u ** 3 * x0 + 3 * u * u * t * x1 + 3 * u * t * t * x2 + t ** 3 * x3,
             u ** 3 * y0 + 3 * u * u * t * y1 + 3 * u * t * t * y2 + t ** 3 * y3)
+
+
+def split(c, t):
+    """de Casteljau: the cubic c cut at t into two cubics."""
+    p0, p1, p2, p3 = c
+    lerp = lambda p, q: (p[0] + (q[0] - p[0]) * t, p[1] + (q[1] - p[1]) * t)
+    a, b, e = lerp(p0, p1), lerp(p1, p2), lerp(p2, p3)
+    f, g = lerp(a, b), lerp(b, e)
+    m = lerp(f, g)
+    return (p0, a, f, m), (m, g, e, p3)
+
+
+def curve_length(c, n=200):
+    pts = [bez(c, k / n) for k in range(n + 1)]
+    return sum(math.dist(pts[k], pts[k + 1]) for k in range(n))
 
 
 def symbol_bbox(small=False):
@@ -119,10 +136,33 @@ def symbol(uid, style, small=False):
         ink = INDIGO if style == "mono" else WHITE
         nf = ts = dot = ink
     sw = SW_SMALL if small else SW
+    # Running stitch: each thread shows above the cloth, dips under, shows again. Every stitch has the same
+    # length, and every thread ends on a whole stitch at the meeting point. A solid copy of the threads is
+    # the mask that the drawing animation runs on.
+    dash, gap = RUN_SMALL if small else RUN
+    vis, msk = [], []
     for c in thread_curves(1 if small else 2):
+        r = GATHER * (1.25 if small else 1)
+        at = lambda R: next(k / 600 for k in range(600, 0, -1) if math.dist(bez(c, k / 600), TIP) >= R)
+        t_gather, t_last = at(r), at(r + gap * 2)   # a clear stretch between the last stitch and the gathered threads
+        a_, b_ = split(c, t_gather)
+        a_ = split(c, t_last)[0]
+        # the small version keeps solid threads: below 32px the stitches turn into noise
+        for part, dashed in (((c, False),) if small else ((a_, True), (b_, False))):
+            (a, b), (c1x, c1y), (c2x, c2y), (ex, ey) = part
+            d = f"M {a:.2f} {b:.2f} C {c1x:.2f} {c1y:.2f} {c2x:.2f} {c2y:.2f} {ex:.2f} {ey:.2f}"
+            attrs = f'fill="none" stroke="{ts}" stroke-width="{sw}" stroke-linecap="round"'
+            if dashed:
+                L = curve_length(part)
+                off = (dash - L) % (dash + gap)  # the last stitch ends a clear stretch before the gathered threads
+                attrs += f' stroke-dasharray="{dash - sw:.2f} {gap + sw:.2f}" stroke-dashoffset="{off - sw / 2:.2f}"'
+            vis.append(f'<path d="{d}" {attrs}/>')
         (a, b), (c1x, c1y), (c2x, c2y), (ex, ey) = c
-        out.append(f'<path d="M {a:.2f} {b:.2f} C {c1x:.2f} {c1y:.2f} {c2x:.2f} {c2y:.2f} {ex:.2f} {ey:.2f}" fill="none" '
-                   f'stroke="{ts}" stroke-width="{sw}" stroke-linecap="round" pathLength="1" class="t"/>')
+        msk.append(f'<path d="M {a:.2f} {b:.2f} C {c1x:.2f} {c1y:.2f} {c2x:.2f} {c2y:.2f} {ex:.2f} {ey:.2f}" fill="none" '
+                   f'stroke="#fff" stroke-width="{sw + 4}" stroke-linecap="round" pathLength="1" class="t"/>')
+    defs += (f'<mask id="{uid}m" maskUnits="userSpaceOnUse" x="{x0 - 50:.0f}" y="{y0 - 50:.0f}" width="{x1 - x0 + 100:.0f}" '
+             f'height="{y1 - y0 + 100:.0f}">{"".join(msk)}</mask>')
+    out.append(f'<g mask="url(#{uid}m)">{"".join(vis)}</g>')
     for i, (x, h) in enumerate(NEEDLES):
         out.append(f'<path d="{needle_path(x, h, NEEDLE_W * (NEEDLE_SMALL if small else 1), eye=not small)}" fill="{nf}" fill-rule="evenodd" class="n n{i + 1}"/>')
     cx, cy, r = DOT
