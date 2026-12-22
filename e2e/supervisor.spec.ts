@@ -38,7 +38,7 @@ test("supervisor: adjust production, overdraft guard, fine voucher, limited nav"
   // Overdraft withdrawal: banner + approve disabled for a supervisor
   await page.goto("/withdrawals");
   await page.getByRole("link", { name: /أحمد الخياط/ }).click();
-  await expect(page.getByText("⚠️ الطلب أعلى من الرصيد — المتاح 120.00 ر.س، المطلوب 500.00 ر.س، الفرق 380.00 ر.س")).toBeVisible();
+  await expect(page.getByText("الطلب أعلى من الرصيد — المتاح 120.00 ر.س، المطلوب 500.00 ر.س، الفرق 380.00 ر.س")).toBeVisible();
   await expect(page.getByText("الاعتماد بيد المدير")).toBeVisible();
   await expect(page.getByRole("button", { name: "اعتماد وإصدار السند" })).toBeDisabled();
 

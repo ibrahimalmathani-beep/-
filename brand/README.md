@@ -6,7 +6,7 @@
 
 ![معاينة](preview.png)
 
-دليل الهوية كاملًا (16 صفحة): [`sahab-brand-guidelines.pdf`](sahab-brand-guidelines.pdf). صور الصفحات في `pages/`.
+دليل الهوية كاملًا (20 صفحة): [`sahab-brand-guidelines.pdf`](sahab-brand-guidelines.pdf). صور الصفحات في `pages/`.
 
 ## الملفات (`logo/`)
 | الملف | الاستخدام |
@@ -21,6 +21,16 @@
 | `sahab-symbol.svg` | أيقونة التطبيق ورسائل الواتساب، على التدرج |
 | `sahab-symbol-maskable.svg` | أيقونة PWA بلا زوايا دائرية |
 | `sahab-symbol-small.svg` | الأيقونة للمقاسات الصغيرة جدًا |
+
+## النظام البصري
+الهوية ليست شعارًا وألوانًا فقط، بل نظام يعيش داخل التطبيق:
+
+| الطبقة | أين تعيش | ماذا تفعل |
+|---|---|---|
+| **الرموز الرقمية** | `brand/tokens.json` ← `src/app/tokens.css` | مصدر واحد للألوان ودرجاتها (50–900) والزوايا والحركة. اختبار آلي يرفض أي لون نص تباينه أقل من 4.5:1، ويرفض أي اختلاف بين الملفين |
+| **بصمة الإنتاج** | `src/lib/brand/thread-print.ts` | العنصر الجرافيكي يُرسم من بيانات الخياط: كل يوم عمل خيط، وسماكته بعدد قطعه. يظهر في بطاقة الرصيد (آخر 30 يومًا) وفي التقرير الشهري |
+| **الحركة** | `logo/sahab-logo-animated.svg` | الشعار يُبنى مرة واحدة في شاشة الدخول: الإبر تنهض، الخيوط تُسحب، الغرزة تُعقد، ثم يصل الاسم. يسكن فورًا لمن يطلب تقليل الحركة |
+| **الأيقونات** | `src/components/Icon.tsx` ← `brand/icons/*.svg` | 20 أيقونة على شبكة 24 بسماكة 1.75 وأطراف مستديرة مثل الخيط |
 
 ## الألوان
 | الاسم | HEX | RGB | CMYK (تقريبي) | الدور |
@@ -46,7 +56,9 @@
 ## إعادة التوليد
 ```
 pip install fonttools uharfbuzz
-python3 brand/scripts/identity.py          # ملفات الشعار
+python3 brand/scripts/identity.py          # ملفات الشعار مع النسخة المتحركة
+npm run tokens                              # متغيرات التطبيق من tokens.json
+npx tsx --tsconfig brand/scripts/tsconfig.json brand/scripts/export-system.tsx   # الأيقونات وأمثلة البصمة
 python3 brand/scripts/guidelines.py        # صفحة الدليل HTML
 node brand/scripts/render-guidelines.mjs --png   # PDF وصور الصفحات
 cp brand/logo/*.svg public/brand/ && node scripts/make-icons.mjs   # نسخة التطبيق والأيقونات

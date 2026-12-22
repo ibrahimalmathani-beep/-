@@ -4,6 +4,17 @@ import sys
 
 sys.path.insert(0, os.path.dirname(__file__))
 import identity as I  # noqa: E402
+import json  # noqa: E402
+
+SYSTEM = json.load(open(os.path.join(I.ROOT, "system.json")))
+TOKENS = json.load(open(os.path.join(I.ROOT, "tokens.json")))
+AR_DIGITS = str.maketrans("0123456789", "٠١٢٣٤٥٦٧٨٩")
+
+
+def icon(name, size=40):
+    s = open(os.path.join(I.ROOT, "icons", f"{name}.svg")).read().strip()
+    return s.replace('width="24" height="24"', f'width="{size}" height="{size}"', 1)
+
 
 ROOT = I.ROOT
 LOGO = os.path.join(ROOT, "logo")
@@ -185,14 +196,58 @@ def build():
           <div class="ln"></div><h3>حزمة خيوط</h3><p>خيوط رفيعة تجري من اليمين إلى اليسار مثل اتجاه الكتابة، وتلتقي حيث يكون العنوان أو الرقم المهم</p>
           <div class="ln red"></div><h3>الغرزة</h3><p>نقطة مرجانية واحدة عند الالتقاء في كل تصميم، ولا تتجاوز ٢٪ من المساحة</p></div>
       </div>''', "العنصر الجرافيكي . ١٣"))
-    # 14 digital applications
+    # 14 generative fingerprint
+    fp = SYSTEM["fingerprints"]
+    cards = "".join(f'<div class="fp"><div class="fp-art grad">{f["dark"]}</div><small>{f["label"]}</small></div>' for f in fp)
+    P.append(page("light", f'''
+      <div class="lbl lat">GENERATIVE · PRODUCTION FINGERPRINT</div>
+      <h1>بصمة الإنتاج</h1>
+      <p class="body" style="margin:-10px 0 30px">العنصر الجرافيكي يُرسم من بيانات الخياط الحقيقية: كل يوم عمل خيط، وسماكة الخيط وعمق انحنائه بعدد القطع المعتمدة، وكل الخيوط تلتقي عند الغرزة. فلا تتشابه بصمتان، وتظهر في بطاقة الرصيد وفي التقرير الشهري</p>
+      <div class="fps">{cards}</div>''', "النظام . ١٤"))
+    # 15 motion
+    frames = "".join(f'<div class="fr"><img src="pages/motion-{i}.png"><small class="lat">{t}</small><small>{c}</small></div>'
+                     for i, (t, c) in enumerate([("0.25s", "الإبر تنهض"), ("0.8s", "الخيوط تُسحب"), ("1.25s", "القوس يكتمل"), ("1.55s", "الغرزة تُعقد"), ("2.4s", "الاسم يصل")], 1))
+    P.append(page("dark plain", f'''
+      <div class="lbl lat">MOTION</div>
+      <h1>الحركة</h1>
+      <div class="frames">{frames}</div>
+      <div class="mo-notes">
+        <div><h3>مرة واحدة</h3><p>الشعار يُبنى مرة واحدة عند فتح التطبيق، ثم يسكن</p></div>
+        <div><h3>منحنيان فقط</h3><p class="lat" style="text-align:right">thread: cubic-bezier(.65,0,.35,1)<br>stitch: cubic-bezier(.34,1.56,.64,1)</p></div>
+        <div><h3>احترام الإعداد</h3><p>من يطلب تقليل الحركة في جهازه يرى الشعار ثابتًا مباشرة</p></div>
+      </div>''', "النظام . ١٥"))
+    # 16 icons
+    names = {"menu": "القائمة", "bell": "الإشعارات", "home": "الرئيسية", "needle": "سجّل إنتاج", "list": "تسجيلاتي", "statement": "كشف الحساب",
+             "wallet": "السحبيات", "megaphone": "القرارات", "review": "المراجعة", "tailors": "الخياطون", "scissors": "تالف وغرامة", "tag": "الأصناف",
+             "gauge": "لوحة المتابعة", "chart": "التقارير", "shield": "الصلاحيات", "sliders": "الإعدادات", "clock": "سجل العمليات", "user": "حسابي",
+             "logout": "خروج", "warning": "تنبيه"}
+    grid = "".join(f'<div class="ico">{icon(n)}<small>{names.get(n, n)}</small></div>' for n in SYSTEM["icons"])
+    P.append(page("light", f'''
+      <div class="lbl lat">ICONOGRAPHY</div>
+      <h1>الأيقونات</h1>
+      <div class="icons-grid">{grid}</div>
+      <p class="note">شبكة 24، سماكة 1.75، أطراف مستديرة مثل الخيط، والنقاط الممتلئة غرز صغيرة. لون واحد دائمًا، يأخذ لون النص المحيط (<span class="lat">currentColor</span>)</p>''', "النظام . ١٦"))
+    # 17 tokens
+    def scale_row(name):
+        cells = "".join(f'<div class="cell" style="background:{h};color:{"#fff" if int(k) >= 500 else "#1C2366"}"><b class="lat">{k}</b><span class="lat">{h}</span></div>'
+                        for k, h in TOKENS["color"][name].items())
+        return f'<div class="srow"><h3 class="lat">{name}</h3><div class="cells">{cells}</div></div>'
+    checks = "".join(f'<div class="chk" style="background:{c["bgHex"]};color:{c["fgHex"]}"><b>نص</b><span class="lat">{c["ratio"]}:1 ✓</span></div>'
+                     for c in SYSTEM["contrast"][:10])
+    P.append(page("light", f'''
+      <div class="lbl lat">DESIGN TOKENS</div>
+      <h1>الرموز الرقمية</h1>
+      {scale_row("indigo")}{scale_row("sky")}
+      <div class="checks">{checks}</div>
+      <p class="note">مصدر واحد: <span class="lat">brand/tokens.json</span> يولّد متغيرات التطبيق، واختبار آلي يرفض أي لون نص تباينه أقل من <span class="lat">4.5:1 (WCAG AA)</span></p>''', "النظام . ١٧"))
+    # 18 digital applications
     P.append(page("mist", f'''
-      <div class="pill">التطبيق والواتساب . ١٤</div>
+      <div class="pill">التطبيق والواتساب . ١٨</div>
       <div class="apps">
         <div class="phone"><div class="scr">
           <div class="app-h grad">{inline("sahab-logo-reverse.svg", "", "height:30px")}<div class="th"></div></div>
           <div class="app-b"><p class="hi">مساء الخير يا سالم</p>
-            <div class="card"><small>رصيدك الحالي</small><b class="lat">420</b><small>قطعة · <span class="lat">1,260</span> ريال</small></div>
+            <div class="card"><div class="card-fp">{fp[1]["dark"]}</div><small>رصيدك الحالي</small><b class="lat">420</b><small>قطعة · <span class="lat">1,260</span> ريال</small></div>
             <div class="btn">سجّل إنتاج اليوم</div>
             <div class="row"><span>ثوب رجالي</span><span class="ok">معتمد</span></div>
             <div class="row"><span>عباية</span><span class="wait">بانتظار المراجعة</span></div></div></div></div>
@@ -204,9 +259,9 @@ def build():
           <div class="bub">✅ تم اعتماد إنتاجك<br>ثوب رجالي: <span class="lat">24</span> قطعة<br>رصيدك الآن <span class="lat">420</span> قطعة</div>
           <div class="bub">🧾 سند صرف رقم ص-<span class="lat">0042</span><br>المبلغ <span class="lat">500</span> ريال</div></div>
       </div>''', "", "SAHAB"))
-    # 15 print applications
+    # 19 print applications
     P.append(page("mist", f'''
-      <div class="pill">المطبوعات . ١٥</div>
+      <div class="pill">المطبوعات . ١٩</div>
       <div class="prints">
         <div class="paper">{inline("sahab-logo-tagline.svg", "", "height:60px")}
           <div class="ph"><b>سند صرف</b><span class="lat">ص-0042</span></div><div class="pl"></div>
@@ -220,7 +275,7 @@ def build():
         </div>
         <div class="label grad">{inline("sahab-mark-reverse.svg", "", "height:46px")}<b>سحاب</b><small class="lat">SAHAB</small></div>
       </div>''', "", "SAHAB"))
-    # 16 closing
+    # 20 closing
     P.append(page("dark cover", threads_field(1334, 750, n=30, dot=False) +
                   f'<div class="cover-in">{inline("sahab-mark-reverse.svg", "", "height:150px")}'
                   f'<p class="cov-slogan">كل غرزة محسوبة</p></div><div class="thanks">شكرًا</div>', "", "SAHAB · 2026"))
@@ -308,7 +363,8 @@ small{font-size:15px;color:#7F8AB8}
 .scr{width:100%%;height:100%%;border-radius:34px;overflow:hidden;background:#F2F4FA}
 .app-h{padding:44px 18px 0}.th{height:10px;margin:14px -18px 0;background:linear-gradient(to left,#3D6BFF,#8FA8F2) 0 3px/100%% 1.5px no-repeat,linear-gradient(to left,#3D6BFF,#8FA8F2) 0 7px/100%% 1.5px no-repeat}
 .app-b{padding:16px;display:flex;flex-direction:column;gap:12px}.hi{font-size:17px;color:%(INDIGO)s;font-weight:500}
-.card{background:#fff;border-radius:16px;padding:14px;display:flex;flex-direction:column}.card b{font:500 44px O;color:%(INDIGO)s;line-height:1.1}
+.card{position:relative;overflow:hidden;background:linear-gradient(125deg,%(NIGHT)s,%(INDIGO)s 55%%,#2F45C8);color:#fff;border-radius:16px;padding:14px;display:flex;flex-direction:column}.card b{font:500 44px O;line-height:1.1;position:relative}.card small{color:#C9D3F2;position:relative}
+.card-fp{position:absolute;inset:0;opacity:.7}.card-fp svg,.fp-art svg{width:100%%;height:100%%;display:block}
 .btn{background:%(SKY)s;color:#fff;border-radius:14px;text-align:center;padding:14px;font-size:18px;font-weight:700}
 .row{background:#fff;border-radius:12px;padding:12px;display:flex;justify-content:space-between;font-size:15px}
 .ok{color:#127a4a}.wait{color:%(SKY)s}
@@ -330,6 +386,14 @@ small{font-size:15px;color:#7F8AB8}
 .bc.white{background:#fff;padding:24px;border-right:6px solid %(SKY)s}
 .who{position:absolute;bottom:22px;right:24px;display:flex;flex-direction:column}.who b{font-size:22px}
 .label{width:150px;height:300px;border-radius:6px;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:10px;color:#fff;box-shadow:0 20px 40px rgba(7,11,36,.2)}
+.fps{display:grid;grid-template-columns:repeat(3,1fr);gap:22px}.fp{display:flex;flex-direction:column;gap:10px}.fp-art{height:260px;border-radius:14px;overflow:hidden}
+.frames{display:grid;grid-template-columns:repeat(5,1fr);gap:14px}.fr{display:flex;flex-direction:column;gap:6px}.fr img{width:100%%;border-radius:10px;display:block}
+.fr small{color:#8FA8F2}.mo-notes{display:grid;grid-template-columns:repeat(3,1fr);gap:40px;margin-top:40px}.mo-notes>div{border-top:1px solid #2A3170;padding-top:14px}
+.icons-grid{display:grid;grid-template-columns:repeat(10,1fr);gap:14px}.ico{background:#fff;border:1px solid #DCE2F3;border-radius:14px;height:118px;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:12px;color:%(INDIGO)s}
+.srow{display:flex;align-items:center;gap:20px;margin-bottom:12px}.srow h3{width:70px;font-size:16px;letter-spacing:.2em}.cells{display:flex;flex:1}
+.cell{flex:1;height:84px;padding:8px;display:flex;flex-direction:column;justify-content:space-between}.cell b{font-size:14px}.cell span{font-size:10px}
+.cell:first-child{border-radius:0 10px 10px 0}.cell:last-child{border-radius:10px 0 0 10px}
+.checks{display:grid;grid-template-columns:repeat(10,1fr);gap:8px;margin-top:24px}.chk{border-radius:10px;height:74px;display:flex;flex-direction:column;align-items:center;justify-content:center;border:1px solid #DCE2F3}.chk span{font-size:12px}
 .label b{font-size:34px}.label small{color:#8FA8F2;letter-spacing:.4em}
 """
 

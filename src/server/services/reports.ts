@@ -5,7 +5,7 @@ import type { MonthlyReport } from "@prisma/client";
 import { prisma } from "../db";
 import { assertCan, type Actor } from "../permissions";
 import { notify } from "../notifications/notify";
-import { getStatement, LEDGER_LABELS } from "./ledger";
+import { dailyApprovedPieces, getStatement, LEDGER_LABELS } from "./ledger";
 import { listTailors } from "./users";
 import { getSetting } from "./settings";
 import { storageDir } from "./vouchers";
@@ -27,6 +27,8 @@ export type MonthlyReportData = {
   withdrawalsHalalas: number;
   settlementsHalalas: number;
   reversalsHalalas: number;
+  /** Approved pieces per day of the month, for the production fingerprint. */
+  daily: number[];
 };
 
 export async function getMonthlyReportData(tailorId: string, month: string): Promise<MonthlyReportData> {
@@ -41,6 +43,7 @@ export async function getMonthlyReportData(tailorId: string, month: string): Pro
   const d: MonthlyReportData = {
     month, tailorId, tailorName: tailor?.name ?? "", openingHalalas: opening, closingHalalas: opening, pieces: 0, productionHalalas: 0,
     byItem: [], damages: { pieces: 0, amountHalalas: 0 }, finesHalalas: 0, withdrawalsHalalas: 0, settlementsHalalas: 0, reversalsHalalas: 0,
+    daily: await dailyApprovedPieces(tailorId, Math.round((end.getTime() - start.getTime()) / 86_400_000), new Date(end.getTime() - 1)),
   };
   for (const r of rows) {
     d.closingHalalas += r.amountHalalas;

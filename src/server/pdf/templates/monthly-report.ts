@@ -1,5 +1,6 @@
 import { escapeHtml, pageShell, sarHtml } from "./base";
 import type { MonthlyReportData } from "@/server/services/reports";
+import { threadPrint } from "@/lib/brand/thread-print";
 
 export function monthlyReportHtml(d: MonthlyReportData): string {
   const items = d.byItem.length
@@ -8,6 +9,7 @@ export function monthlyReportHtml(d: MonthlyReportData): string {
   const row = (label: string, h: number, neg = false) => `<tr><th>${label}</th><td class="${neg && h ? "neg" : ""}">${neg && h ? "−" : ""}${sarHtml(h)}</td></tr>`;
   const body = `<h1>التقرير الشهري</h1><div><bdi dir="ltr">${d.month}</bdi></div><div class="muted">${escapeHtml(d.tailorName)}</div>
 <!--doc-->
+${fingerprint(d)}
 <h3 style="color:#1C2366;margin:6px 0">الإنتاج المعتمد</h3>
 <table><tr><th style="width:auto">الصنف</th><th style="width:auto">القطع</th><th style="width:auto">المبلغ</th></tr>${items}
 <tr><td><b>الإجمالي</b></td><td><b>${d.pieces}</b></td><td><b>${sarHtml(d.productionHalalas)}</b></td></tr></table>
@@ -23,4 +25,12 @@ ${d.reversalsHalalas ? row("حركات ملغاة (صافي)", d.reversalsHalala
 <tr><th>رصيد آخر الشهر</th><td class="amount ${d.closingHalalas < 0 ? "neg" : ""}">${sarHtml(d.closingHalalas)}</td></tr>
 </table>`;
   return pageShell(`التقرير الشهري ${d.month}`, body);
+}
+
+/** The month drawn as threads: one per working day, gathering at the stitch. */
+function fingerprint(d: MonthlyReportData): string {
+  const svg = threadPrint(d.daily, { width: 700, height: 120, tone: "light" });
+  if (!svg) return "";
+  const active = d.daily.filter((v) => v > 0).length;
+  return `<div class="print">${svg}<div class="print-cap"><b>بصمة إنتاج الشهر</b><span>كل خيط يوم عمل، وسماكته بعدد قطعه · <bdi dir="ltr">${active}</bdi> يوم عمل</span></div></div>`;
 }

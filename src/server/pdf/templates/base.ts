@@ -37,6 +37,8 @@ table{width:100%;border-collapse:collapse}td,th{padding:7px 8px;border-bottom:1p
 th{background:#F2F4FA;color:#1C2366;font-weight:500;width:34%}.num{direction:ltr;unicode-bidi:embed;white-space:nowrap}
 .amount{font-size:18px;font-weight:700;color:#1C2366}.neg{color:#b42318}
 .stamp{position:fixed;top:22%;left:8%;transform:rotate(-18deg);border:5px solid #b42318;color:#b42318;font-size:64px;font-weight:700;padding:4px 36px;border-radius:12px;opacity:.75}
+.print{position:relative;height:120px;margin:0 0 16px;background:#F2F4FA;border-radius:10px;overflow:hidden}.print svg{position:absolute;inset:0;width:100%;height:100%}
+.print-cap{position:absolute;top:10px;left:14px;display:flex;flex-direction:column;color:#1C2366}.print-cap span{font-size:11px;color:#525A7F}
 .sign{display:flex;justify-content:space-between;margin-top:70px}.sign div{width:45%;border-top:1px solid #1C2366;padding-top:6px;text-align:center}
 </style></head><body><div class="head"><div class="logo">${a.logo}</div><div class="doc">${body.split("<!--doc-->")[0]}</div></div>${body.split("<!--doc-->")[1] ?? ""}</body></html>`;
 }

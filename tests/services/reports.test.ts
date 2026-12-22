@@ -58,3 +58,14 @@ test("Excel summary has a row per tailor; dashboard flags negative balances", as
   expect(d.totalPositiveDueHalalas).toBe(15000);
   await expect(getDashboard(actorOf(a))).rejects.toMatchObject({ code: "FORBIDDEN" });
 });
+
+test("monthly report carries one value per day of the month for the fingerprint", async () => {
+  const t = await makeUser();
+  const m = await makeUser({ role: "MANAGER" });
+  await entry(t.id, m.id, "2026-11-01T06:00:00Z", "PRODUCTION", 5, 7500, "ثوب");
+  await entry(t.id, m.id, "2026-11-30T12:00:00Z", "PRODUCTION", 2, 3000, "ثوب");
+  const nov = await getMonthlyReportData(t.id, "2026-11");
+  expect(nov.daily).toHaveLength(30);
+  expect(nov.daily[0]).toBe(5);
+  expect(nov.daily[29]).toBe(2);
+});

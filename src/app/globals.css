@@ -1,16 +1,5 @@
 @import "tailwindcss";
-
-@theme {
-  --font-sans: var(--font-gamila), system-ui, sans-serif;
-  --color-indigo-brand: #1C2366;
-  --color-thread: #E8553E;
-  --color-cream: #F2F4FA;
-  --color-ink: #141938;
-  --color-night: #070B24;
-  --color-sky: #3D6BFF;
-  --color-cloud: #8FA8F2;
-  --color-mist: #E3EAFB;
-}
+@import "./tokens.css";
 
 body {
   background: var(--color-cream);
@@ -23,10 +12,27 @@ body {
   position: relative;
   height: 6px;
   background:
-    linear-gradient(to left, var(--color-sky), var(--color-cloud)) 0 0 / 100% 1.5px no-repeat,
-    linear-gradient(to left, var(--color-sky), var(--color-cloud)) 0 100% / 100% 1.5px no-repeat;
+    linear-gradient(to left, var(--color-sky-500), var(--color-cloud)) 0 0 / 100% 1.5px no-repeat,
+    linear-gradient(to left, var(--color-sky-500), var(--color-cloud)) 0 100% / 100% 1.5px no-repeat;
 }
-/* Night-to-sky gradient for brand surfaces (header, login). */
-.bg-sahab {
-  background: linear-gradient(125deg, var(--color-night) 0%, var(--color-indigo-brand) 55%, #2F45C8 100%);
+
+/* Production fingerprint draws itself once, then stays still. */
+.thread-print path {
+  stroke-dasharray: 1;
+  stroke-dashoffset: 1;
+  animation: thread-draw var(--duration-draw) var(--ease-thread) forwards;
 }
+.thread-print path:nth-of-type(3n + 1) { animation-delay: 60ms; }
+.thread-print path:nth-of-type(3n + 2) { animation-delay: 140ms; }
+.thread-print circle {
+  transform-box: fill-box;
+  transform-origin: center;
+  animation: stitch-in var(--duration-base) var(--ease-stitch) calc(var(--duration-draw) - 120ms) both;
+}
+@keyframes thread-draw { to { stroke-dashoffset: 0; } }
+@keyframes stitch-in { from { transform: scale(0); } to { transform: scale(1); } }
+
+@media (prefers-reduced-motion: reduce) {
+  .thread-print path, .thread-print circle { animation: none; stroke-dashoffset: 0; }
+}
+.thread-print svg { width: 100%; height: 100%; display: block; }

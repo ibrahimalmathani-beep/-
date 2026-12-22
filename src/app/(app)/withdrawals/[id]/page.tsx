@@ -1,3 +1,4 @@
+import { Icon } from "@/components/Icon";
 import { notFound } from "next/navigation";
 import { getActor } from "@/server/auth/actor";
 import { getWithdrawalPreview } from "@/server/services/withdrawals";
@@ -31,8 +32,9 @@ export default async function WithdrawalDetail({ params }: { params: Promise<{ i
         <>
           {p.overdraftNow && (
             <div role="alert" className="mb-4 rounded-2xl border-2 border-amber-500 bg-amber-50 p-4 text-amber-950">
-              <p className="font-bold">
-                ⚠️ الطلب أعلى من الرصيد — المتاح {formatSar(p.currentBalanceHalalas)}، المطلوب {formatSar(w.amountHalalas)}، الفرق {formatSar(p.differenceHalalas)}
+              <p className="flex items-start gap-2 font-bold">
+                <Icon name="warning" className="mt-0.5 text-amber-700" />
+                <span>الطلب أعلى من الرصيد — المتاح {formatSar(p.currentBalanceHalalas)}، المطلوب {formatSar(w.amountHalalas)}، الفرق {formatSar(p.differenceHalalas)}</span>
               </p>
               <p className="mt-1 text-sm">عند الاعتماد يصبح رصيد الخياط سالبًا ويتسدد من إنتاجه القادم.</p>
               {!p.actorCanApprove && <p className="mt-2 font-bold">الاعتماد بيد المدير</p>}

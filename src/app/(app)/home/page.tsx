@@ -1,7 +1,8 @@
 import Link from "next/link";
 import { getActor } from "@/server/auth/actor";
 import { can } from "@/server/permissions";
-import { getBalance } from "@/server/services/ledger";
+import { dailyApprovedPieces, getBalance } from "@/server/services/ledger";
+import { threadPrint } from "@/lib/brand/thread-print";
 import { listNotifications } from "@/server/notifications/notify";
 import { prisma } from "@/server/db";
 import { Amount, DateTime, LinkButton, Page, Section } from "@/components/ui";
@@ -9,17 +10,19 @@ import { Amount, DateTime, LinkButton, Page, Section } from "@/components/ui";
 export default async function Home() {
   const actor = await getActor();
   const isTailor = can(actor, "production.submit");
-  const [bal, notes, pendingReview, pendingWd] = await Promise.all([
+  const [bal, days, notes, pendingReview, pendingWd] = await Promise.all([
     isTailor ? getBalance(actor.id) : null,
+    isTailor ? dailyApprovedPieces(actor.id, 30) : null,
     listNotifications(actor, { take: 5 }),
     can(actor, "production.review") ? prisma.productionEntry.count({ where: { status: "PENDING" } }) : null,
     can(actor, "withdrawal.approve") ? prisma.withdrawalRequest.count({ where: { status: "PENDING" } }) : null,
   ]);
+  const print = days && threadPrint(days, { width: 600, height: 150, title: "بصمة إنتاجك في آخر ٣٠ يومًا" });
   return (
     <Page title={`أهلًا ${actor.name}`}>
       {bal && (
-        <section className="mb-5 overflow-hidden rounded-2xl bg-indigo-brand text-white">
-          <div className="grid grid-cols-2 gap-2 p-5">
+        <section className="relative mb-5 overflow-hidden rounded-2xl bg-sahab text-white">
+          <div className="relative grid grid-cols-2 gap-2 p-5">
             <div>
               <p className="text-white/70">قطعك المعتمدة</p>
               <p className="text-4xl font-bold"><bdi dir="ltr">{bal.pieces.toLocaleString("en-US")}</bdi></p>
@@ -31,7 +34,14 @@ export default async function Home() {
               {bal.amountHalalas < 0 && <p className="text-sm text-red-200">رصيد سالب يتسدد من إنتاجك القادم</p>}
             </div>
           </div>
-          <div className="stitch" aria-hidden />
+          {print && (
+            <figure className="relative">
+              {/* Generated from numbers only (see threadPrint), so it is safe to inline. */}
+              <div className="thread-print h-24 w-full" dangerouslySetInnerHTML={{ __html: print }} />
+              <figcaption className="px-5 pb-3 text-xs text-white/60">بصمة إنتاجك في آخر ٣٠ يومًا: كل خيط يوم عمل، وسماكته بعدد قطعه</figcaption>
+            </figure>
+          )}
+          <div className="stitch relative" aria-hidden />
         </section>
       )}
       {isTailor && (

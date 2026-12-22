@@ -116,11 +116,11 @@ def symbol(uid, style, small=False):
     for c in thread_curves(1 if small else 2):
         (a, b), (c1x, c1y), (c2x, c2y), (ex, ey) = c
         out.append(f'<path d="M {a:.2f} {b:.2f} C {c1x:.2f} {c1y:.2f} {c2x:.2f} {c2y:.2f} {ex:.2f} {ey:.2f}" fill="none" '
-                   f'stroke="{ts}" stroke-width="{sw}" stroke-linecap="round"/>')
-    for x, h in NEEDLES:
-        out.append(f'<path d="{needle_path(x, h, NEEDLE_W * (1.25 if small else 1), eye=not small)}" fill="{nf}" fill-rule="evenodd"/>')
+                   f'stroke="{ts}" stroke-width="{sw}" stroke-linecap="round" pathLength="1" class="t"/>')
+    for i, (x, h) in enumerate(NEEDLES):
+        out.append(f'<path d="{needle_path(x, h, NEEDLE_W * (1.25 if small else 1), eye=not small)}" fill="{nf}" fill-rule="evenodd" class="n n{i + 1}"/>')
     cx, cy, r = DOT
-    out.append(f'<circle cx="{cx}" cy="{cy}" r="{r * (1.3 if small else 1):.2f}" fill="{dot}"/>')
+    out.append(f'<circle cx="{cx}" cy="{cy}" r="{r * (1.3 if small else 1):.2f}" fill="{dot}" class="s"/>')
     return defs, "".join(out), (x0, y0, x1, y1)
 
 
@@ -175,8 +175,8 @@ def horizontal(uid, style, tagline=None):
     H = max(nh, sh * scale)
     sy = (H - sh * scale) / 2
     body = f'<g transform="translate(0 {sy:.1f}) scale({scale:.4f}) translate({-x0:.1f} {-y0:.1f})">{sym}</g>'
-    body += f'<rect x="{div_x - 1.5:.1f}" y="{H * .04:.1f}" width="3" height="{H * .92:.1f}" fill="{sub}" opacity=".45"/>'
-    body += f'<g transform="translate({text_x:.1f} {(H - nh) / 2:.1f})">{nb}</g>'
+    body += f'<rect x="{div_x - 1.5:.1f}" y="{H * .04:.1f}" width="3" height="{H * .92:.1f}" fill="{sub}" opacity=".45" class="d"/>'
+    body += f'<g transform="translate({text_x:.1f} {(H - nh) / 2:.1f})"><g class="w">{nb}</g></g>'
     return svg(defs, body, text_x + nw, H)
 
 
@@ -214,6 +214,28 @@ def tile(uid, rounded=True, small=False):
     return svg(defs, body, S, S)
 
 
+MOTION = """
+.n{transform-box:fill-box;transform-origin:50% 100%;animation:rise .6s cubic-bezier(.34,1.56,.64,1) both}
+.n1{animation-delay:0s}.n2{animation-delay:.12s}.n3{animation-delay:.24s}
+.t{stroke-dasharray:1;animation:draw 1s cubic-bezier(.65,0,.35,1) .45s both}
+.t:nth-of-type(2n){animation-delay:.53s}
+.s{transform-box:fill-box;transform-origin:center;animation:pop .36s cubic-bezier(.34,1.56,.64,1) 1.35s both}
+.d{transform-box:fill-box;transform-origin:50% 50%;animation:grow .4s cubic-bezier(.65,0,.35,1) 1.45s both}
+.w{animation:show .6s cubic-bezier(.65,0,.35,1) 1.55s both}
+@keyframes rise{from{transform:translateY(30%) scaleY(.2);opacity:0}to{transform:none;opacity:1}}
+@keyframes draw{from{stroke-dashoffset:1}to{stroke-dashoffset:0}}
+@keyframes pop{from{transform:scale(0)}to{transform:scale(1)}}
+@keyframes grow{from{transform:scaleY(0)}to{transform:scaleY(1)}}
+@keyframes show{from{opacity:0;transform:translateX(-24px)}to{opacity:1;transform:none}}
+@media (prefers-reduced-motion:reduce){.n,.t,.s,.d,.w{animation:none}}
+"""
+
+
+def animated(static_svg):
+    """The reverse lockup with its build-up motion: needles rise, threads draw, the stitch lands, the name arrives."""
+    return static_svg.replace("<defs>", f"<style>{MOTION}</style><defs>", 1)
+
+
 def svg(defs, body, w, h):
     return (f'<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 {w:.1f} {h:.1f}" role="img" aria-label="سحاب">'
             f'<defs>{defs}</defs>{body}</svg>\n')
@@ -224,6 +246,7 @@ def main():
     files = {
         "sahab-logo.svg": horizontal("sl", "color"),
         "sahab-logo-reverse.svg": horizontal("slr", "reverse"),
+        "sahab-logo-animated.svg": animated(horizontal("sla", "reverse")),
         "sahab-logo-mono.svg": horizontal("slm", "mono"),
         "sahab-logo-mono-white.svg": horizontal("slw", "mono-white"),
         "sahab-logo-tagline.svg": horizontal("slt", "color", tagline="مصنع خياطة"),

@@ -4,6 +4,7 @@ import { DomainError } from "../errors";
 import { writeAudit } from "../audit";
 import { assertCan, can, type Actor, type Permission } from "../permissions";
 import { notify } from "../notifications/notify";
+import { riyadhDayKey } from "@/lib/time";
 
 export const LEDGER_LABELS: Record<LedgerType, string> = {
   PRODUCTION: "إنتاج معتمد",
@@ -156,4 +157,26 @@ export async function assertIsTailor(tx: Db, tailorId: string): Promise<{ id: st
   const u = await tx.user.findUnique({ where: { id: tailorId }, select: { id: true, name: true, active: true, permissions: true } });
   if (!u || !u.active || !u.permissions.includes("production.submit")) throw new DomainError("VALIDATION", "المستخدم ليس خياطًا");
   return u;
+}
+
+/**
+ * Approved pieces per Riyadh day for the last `days` days (oldest first, today last).
+ * Feeds the production fingerprint; a production that was later reversed does not count.
+ */
+export async function dailyApprovedPieces(tailorId: string, days: number, now: Date = new Date()): Promise<number[]> {
+  const keys = Array.from({ length: days }, (_, i) => riyadhDayKey(new Date(now.getTime() - (days - 1 - i) * 86_400_000)));
+  const since = new Date(now.getTime() - (days + 1) * 86_400_000);
+  const rows = await prisma.ledgerEntry.findMany({
+    where: { tailorId, type: "PRODUCTION", createdAt: { gte: since } },
+    select: { id: true, pieces: true, createdAt: true },
+  });
+  const reversed = new Set(
+    (await prisma.ledgerEntry.findMany({ where: { reversalOfId: { in: rows.map((r) => r.id) } }, select: { reversalOfId: true } })).map((r) => r.reversalOfId),
+  );
+  const totals = new Map(keys.map((k) => [k, 0]));
+  for (const r of rows) {
+    const k = riyadhDayKey(r.createdAt);
+    if (!reversed.has(r.id) && totals.has(k)) totals.set(k, totals.get(k)! + r.pieces);
+  }
+  return keys.map((k) => totals.get(k)!);
 }
