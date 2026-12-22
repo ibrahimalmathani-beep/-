@@ -19,7 +19,7 @@ const STATUS: Record<WaStatus, { label: string; tone: string }> = {
 export default async function Settings() {
   const actor = await getActor();
   const [wa, autoSend] = await Promise.all([getWhatsAppState(actor), getSetting("monthlyReportAutoSend")]);
-  const qr = wa.status === "qr" && wa.qr ? await QRCode.toDataURL(wa.qr, { width: 280, margin: 1, color: { dark: "#1F2A55", light: "#FFFFFF" } }) : null;
+  const qr = wa.status === "qr" && wa.qr ? await QRCode.toDataURL(wa.qr, { width: 280, margin: 1, color: { dark: "#1C2366", light: "#FFFFFF" } }) : null;
   const waiting = wa.status === "qr" || wa.status === "connecting" || wa.status === "relink_requested";
   return (
     <Page title="الإعدادات والواتساب" back="/home">

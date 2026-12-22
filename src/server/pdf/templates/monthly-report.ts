@@ -8,10 +8,10 @@ export function monthlyReportHtml(d: MonthlyReportData): string {
   const row = (label: string, h: number, neg = false) => `<tr><th>${label}</th><td class="${neg && h ? "neg" : ""}">${neg && h ? "−" : ""}${sarHtml(h)}</td></tr>`;
   const body = `<h1>التقرير الشهري</h1><div><bdi dir="ltr">${d.month}</bdi></div><div class="muted">${escapeHtml(d.tailorName)}</div>
 <!--doc-->
-<h3 style="color:#1F2A55;margin:6px 0">الإنتاج المعتمد</h3>
+<h3 style="color:#1C2366;margin:6px 0">الإنتاج المعتمد</h3>
 <table><tr><th style="width:auto">الصنف</th><th style="width:auto">القطع</th><th style="width:auto">المبلغ</th></tr>${items}
 <tr><td><b>الإجمالي</b></td><td><b>${d.pieces}</b></td><td><b>${sarHtml(d.productionHalalas)}</b></td></tr></table>
-<h3 style="color:#1F2A55;margin:14px 0 6px">الحركات</h3>
+<h3 style="color:#1C2366;margin:14px 0 6px">الحركات</h3>
 <table>
 ${row("رصيد أول الشهر", d.openingHalalas)}
 ${row("الإنتاج", d.productionHalalas)}

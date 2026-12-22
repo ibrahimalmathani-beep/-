@@ -19,7 +19,7 @@ export const metadata: Metadata = {
   icons: { icon: "/brand/sahab-symbol-small.svg", apple: "/icons/icon-192.png" },
 };
 
-export const viewport: Viewport = { themeColor: "#1F2A55" };
+export const viewport: Viewport = { themeColor: "#1C2366" };
 
 export default function RootLayout({ children }: Readonly<{ children: React.ReactNode }>) {
   return (

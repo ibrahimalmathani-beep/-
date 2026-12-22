@@ -50,3 +50,4 @@ next-env.d.ts
 
 # optional proxy/corporate CA for docker builds (see Dockerfile)
 /docker/extra-ca/*.crt
+__pycache__/

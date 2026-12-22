@@ -12,7 +12,7 @@ export default async function AppLayout({ children }: { children: React.ReactNod
   const nav = visibleNav(actor.permissions);
   return (
     <div className="min-h-dvh">
-      <header className="sticky top-0 z-20 bg-indigo-brand text-white">
+      <header className="sticky top-0 z-20 bg-sahab text-white">
         <div className="mx-auto flex max-w-5xl items-center justify-between gap-3 px-4 py-2">
           <details className="group relative">
             <summary className="flex min-h-11 cursor-pointer list-none items-center gap-2 rounded-lg px-2 hover:bg-white/10" aria-label="القائمة">

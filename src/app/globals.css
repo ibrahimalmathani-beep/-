@@ -2,10 +2,14 @@
 
 @theme {
   --font-sans: var(--font-gamila), system-ui, sans-serif;
-  --color-indigo-brand: #1F2A55;
-  --color-thread: #E06A4E;
-  --color-cream: #F5F0E6;
-  --color-ink: #1b1f2e;
+  --color-indigo-brand: #1C2366;
+  --color-thread: #E8553E;
+  --color-cream: #F2F4FA;
+  --color-ink: #141938;
+  --color-night: #070B24;
+  --color-sky: #3D6BFF;
+  --color-cloud: #8FA8F2;
+  --color-mist: #E3EAFB;
 }
 
 body {
@@ -14,10 +18,15 @@ body {
   line-height: 1.7;
 }
 
-/* Running stitch divider — the brand's graphic device */
+/* Thread divider: two thin threads running right to left (the stitch dot lives in the logo only). */
 .stitch {
-  height: 4px;
-  background-image: linear-gradient(to left, var(--color-thread) 60%, transparent 60%);
-  background-size: 14px 4px;
-  border-radius: 2px;
+  position: relative;
+  height: 6px;
+  background:
+    linear-gradient(to left, var(--color-sky), var(--color-cloud)) 0 0 / 100% 1.5px no-repeat,
+    linear-gradient(to left, var(--color-sky), var(--color-cloud)) 0 100% / 100% 1.5px no-repeat;
+}
+/* Night-to-sky gradient for brand surfaces (header, login). */
+.bg-sahab {
+  background: linear-gradient(125deg, var(--color-night) 0%, var(--color-indigo-brand) 55%, #2F45C8 100%);
 }
