@@ -408,4 +408,5 @@ def main():
 
 
 if __name__ == "__main__":
-    main()
+    import book  # the editorial edition wraps these pages
+    book.main()

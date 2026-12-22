@@ -6,7 +6,7 @@
 
 ![معاينة](preview.png)
 
-دليل الهوية كاملًا (20 صفحة): [`sahab-brand-guidelines.pdf`](sahab-brand-guidelines.pdf). صور الصفحات في `pages/`.
+دليل الهوية كاملًا (35 صفحة، الإصدار الثالث): [`sahab-brand-guidelines.pdf`](sahab-brand-guidelines.pdf). صور الصفحات في `pages/`.
 
 ## الملفات (`logo/`)
 | الملف | الاستخدام |
@@ -59,7 +59,7 @@ pip install fonttools uharfbuzz
 python3 brand/scripts/identity.py          # ملفات الشعار مع النسخة المتحركة
 npm run tokens                              # متغيرات التطبيق من tokens.json
 npx tsx --tsconfig brand/scripts/tsconfig.json brand/scripts/export-system.tsx   # الأيقونات وأمثلة البصمة
-python3 brand/scripts/guidelines.py        # صفحة الدليل HTML
+python3 brand/scripts/book.py              # صفحة الدليل HTML (الإصدار التحريري)
 node brand/scripts/render-guidelines.mjs --png   # PDF وصور الصفحات
 cp brand/logo/*.svg public/brand/ && node scripts/make-icons.mjs   # نسخة التطبيق والأيقونات
 ```
