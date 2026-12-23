@@ -1,5 +1,6 @@
 @import "tailwindcss";
 @import "./tokens.css";
+@import "./theme-2300.css";
 
 body {
   background: var(--color-cream);

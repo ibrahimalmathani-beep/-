@@ -21,16 +21,16 @@ export default async function Home() {
   return (
     <Page title={`أهلًا ${actor.name}`}>
       {bal && (
-        <section className="relative mb-5 overflow-hidden rounded-2xl bg-sahab text-white">
+        <section className="holo relative mb-5 overflow-hidden text-white">
           <div className="relative grid grid-cols-2 gap-2 p-5">
             <div>
               <p className="text-white/70">قطعك المعتمدة</p>
-              <p className="text-4xl font-bold"><bdi dir="ltr">{bal.pieces.toLocaleString("en-US")}</bdi></p>
+              <p className="big text-5xl"><bdi dir="ltr">{bal.pieces.toLocaleString("en-US")}</bdi></p>
               <p className="text-sm text-white/60">منذ آخر تصفية: {bal.piecesSinceSettlement}</p>
             </div>
             <div>
               <p className="text-white/70">المستحق لك</p>
-              <p className={`text-3xl font-bold ${bal.amountHalalas < 0 ? "text-red-300" : ""}`}><Amount halalas={bal.amountHalalas} className={bal.amountHalalas < 0 ? "!text-red-300" : ""} /></p>
+              <p className={`big text-4xl ${bal.amountHalalas < 0 ? "text-red-300" : ""}`}><Amount halalas={bal.amountHalalas} className={bal.amountHalalas < 0 ? "!text-red-300" : ""} /></p>
               {bal.amountHalalas < 0 && <p className="text-sm text-red-200">رصيد سالب يتسدد من إنتاجك القادم</p>}
             </div>
           </div>
@@ -41,7 +41,6 @@ export default async function Home() {
               <figcaption className="px-5 pb-3 text-xs text-white/60">بصمة إنتاجك في آخر ٣٠ يومًا: كل خيط يوم عمل، وسماكته بعدد قطعه</figcaption>
             </figure>
           )}
-          <div className="stitch relative" aria-hidden />
         </section>
       )}
       {isTailor && (

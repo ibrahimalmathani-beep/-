@@ -34,7 +34,7 @@
   --color-indigo-brand: #1C2366;
   --color-thread: #E8553E;
   --color-cream: #F2F4FA;
-  --font-sans: var(--font-gamila), system-ui, sans-serif;
+  --font-sans: var(--font-gamila), var(--font-outfit), system-ui, sans-serif;
   --radius-sm: 8px;
   --radius-md: 12px;
   --radius-lg: 16px;

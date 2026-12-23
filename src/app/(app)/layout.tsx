@@ -13,7 +13,7 @@ export default async function AppLayout({ children }: { children: React.ReactNod
   const nav = visibleNav(actor.permissions);
   return (
     <div className="min-h-dvh">
-      <header className="sticky top-0 z-20 bg-sahab text-white">
+      <header className="orbit-bar sticky top-2.5 z-20 overflow-visible bg-sahab text-white">
         <div className="mx-auto flex max-w-5xl items-center justify-between gap-3 px-4 py-2">
           <details className="group relative">
             <summary className="flex min-h-11 cursor-pointer list-none items-center gap-2 rounded-lg px-2 hover:bg-white/10" aria-label="القائمة">
@@ -51,7 +51,6 @@ export default async function AppLayout({ children }: { children: React.ReactNod
             )}
           </Link>
         </div>
-        <div className="stitch opacity-90" aria-hidden />
       </header>
       {children}
     </div>

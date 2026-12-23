@@ -1,0 +1,162 @@
+/*
+ * Sahab 2300 — the orbital loom.
+ * A dark layer over the whole app: deep night space, a slow aurora, a faint field of running stitches,
+ * glass surfaces and one signature, stitches that travel along the edge of the main action.
+ * The existing utility colours are remapped here (unlayered, so they win over Tailwind's layers),
+ * which keeps every page consistent without touching it. Screen only: print stays as it was.
+ */
+@media screen {
+  :root {
+    color-scheme: dark;
+    --space: #04061a;
+    --glass: rgb(255 255 255 / 0.055);
+    --glass-strong: rgb(255 255 255 / 0.085);
+    --glass-line: rgb(143 168 242 / 0.2);
+    --glass-blur: blur(22px) saturate(140%);
+    --glow-sky: 0 0 0 1px rgb(61 107 255 / 0.35), 0 10px 40px -10px rgb(61 107 255 / 0.55);
+
+    /* text and lines */
+    --color-ink: #eef2ff;
+    --color-cream: var(--space);
+    --color-indigo-brand: #c9d6ff;
+    --color-indigo-400: #8fa8f2;
+    --color-stone-100: rgb(255 255 255 / 0.07);
+    --color-stone-200: rgb(255 255 255 / 0.12);
+    --color-stone-300: rgb(255 255 255 / 0.2);
+    --color-stone-400: #8a95c4;
+    --color-stone-500: #aab6e6;
+    --color-stone-600: #bcc6ee;
+    --color-stone-700: #d4dcf8;
+    /* status: tinted glass behind, light text in front */
+    --color-emerald-50: rgb(16 185 129 / 0.13);
+    --color-emerald-300: rgb(52 211 153 / 0.5);
+    --color-emerald-700: #34d399;
+    --color-emerald-900: #a7f3d0;
+    --color-amber-50: rgb(245 158 11 / 0.13);
+    --color-amber-500: #f5b544;
+    --color-amber-600: #f5b544;
+    --color-amber-700: #fbbf24;
+    --color-amber-900: #fcd98a;
+    --color-amber-950: #fde7b0;
+    --color-red-50: rgb(255 107 90 / 0.13);
+    --color-red-200: #ffc9c0;
+    --color-red-300: #ffaa9e;
+    --color-red-700: #ff8f80;
+    --color-red-800: #ffa093;
+    --color-red-900: #ffb8ad;
+  }
+
+  html { background: var(--space); }
+  html body { background: transparent; color: var(--color-ink); min-height: 100dvh; }
+
+  /* the sky: aurora, drifting slowly */
+  body::before {
+    content: ""; position: fixed; inset: -20%; z-index: -2; pointer-events: none;
+    background:
+      radial-gradient(40% 35% at 78% 8%, rgb(61 107 255 / 0.42), transparent 70%),
+      radial-gradient(45% 40% at 8% 38%, rgb(28 35 102 / 0.9), transparent 70%),
+      radial-gradient(35% 30% at 60% 92%, rgb(47 69 200 / 0.38), transparent 70%),
+      radial-gradient(18% 14% at 18% 85%, rgb(232 85 62 / 0.12), transparent 70%),
+      var(--space);
+    animation: aurora 48s ease-in-out infinite alternate;
+  }
+  /* the cloth: rows of running stitches, fading out toward the edges */
+  body::after {
+    content: ""; position: fixed; inset: 0; z-index: -1; pointer-events: none;
+    background: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='34' height='28'%3E%3Cpath d='M2 14h12M19 14h12' stroke='%238FA8F2' stroke-opacity='.13' stroke-width='1.4' stroke-linecap='round'/%3E%3C/svg%3E") 0 0 / 34px 28px;
+    -webkit-mask: radial-gradient(70% 60% at 50% 30%, #000, transparent 85%);
+    mask: radial-gradient(70% 60% at 50% 30%, #000, transparent 85%);
+  }
+  @keyframes aurora {
+    from { transform: translate3d(0, 0, 0) scale(1); }
+    to { transform: translate3d(-4%, 3%, 0) scale(1.08); }
+  }
+
+  /* glass surfaces: every white card, field and panel */
+  .bg-white {
+    background: var(--glass) !important;
+    -webkit-backdrop-filter: var(--glass-blur); backdrop-filter: var(--glass-blur);
+    box-shadow: inset 0 1px 0 rgb(255 255 255 / 0.07), 0 0 0 1px var(--glass-line), 0 20px 50px -30px rgb(0 0 0 / 0.8) !important;
+  }
+  input.bg-white, textarea.bg-white, select.bg-white {
+    background: rgb(4 6 26 / 0.45) !important; box-shadow: none !important; border-color: var(--glass-line);
+  }
+  input::placeholder, textarea::placeholder { color: #6f7bab; }
+  input:focus, textarea:focus, select:focus { border-color: #3d6bff !important; box-shadow: var(--glow-sky) !important; }
+  option { background: #0b1033; color: #eef2ff; }
+  .bg-cream { background: rgb(255 255 255 / 0.05); box-shadow: inset 0 0 0 1px var(--glass-line); }
+  .hover\:bg-cream:hover, .hover\:bg-indigo-brand\/5:hover { background: rgb(255 255 255 / 0.07); }
+  .hover\:bg-red-50:hover { background: rgb(255 107 90 / 0.12); }
+
+  /* the main action: luminous, with stitches travelling along its edges */
+  .bg-indigo-brand {
+    position: relative; overflow: hidden; isolation: isolate;
+    background: linear-gradient(120deg, #1c2366, #2f45c8 55%, #3d6bff) !important;
+    box-shadow: var(--glow-sky), inset 0 1px 0 rgb(255 255 255 / 0.25);
+    color: #fff;
+  }
+  .bg-indigo-brand::after {
+    content: ""; position: absolute; inset: 7px 14px; z-index: -1; pointer-events: none; border-radius: inherit;
+    background:
+      linear-gradient(90deg, rgb(255 255 255 / 0.55) 0 9px, transparent 9px 17px) 0 0 / 17px 1.5px repeat-x,
+      linear-gradient(90deg, rgb(255 255 255 / 0.55) 0 9px, transparent 9px 17px) 0 100% / 17px 1.5px repeat-x;
+    opacity: 0.55; animation: stitch-run 1.6s linear infinite;
+  }
+  .bg-indigo-brand::before {
+    content: ""; position: absolute; inset: 0; z-index: -1; pointer-events: none;
+    background: linear-gradient(100deg, transparent 30%, rgb(255 255 255 / 0.22) 50%, transparent 70%) -150% 0 / 60% 100% no-repeat;
+    animation: sheen 5s ease-in-out infinite;
+  }
+  .bg-indigo-brand:hover { box-shadow: 0 0 0 1px rgb(143 168 242 / 0.6), 0 14px 50px -10px rgb(61 107 255 / 0.8); }
+  @keyframes stitch-run { to { background-position: -17px 0, 17px 100%; } }
+  @keyframes sheen { 0%, 60% { background-position: -150% 0; } 100% { background-position: 250% 0; } }
+
+  .bg-red-700, .bg-red-800 { background: linear-gradient(120deg, #9b2516, #d2402b) !important; color: #fff; }
+  .border-indigo-brand\/30 { border-color: rgb(143 168 242 / 0.35); }
+
+  /* brand surfaces: header and the balance card */
+  .bg-sahab {
+    background: linear-gradient(125deg, rgb(7 11 36 / 0.75), rgb(28 35 102 / 0.65) 55%, rgb(47 69 200 / 0.55));
+    -webkit-backdrop-filter: var(--glass-blur); backdrop-filter: var(--glass-blur);
+  }
+  .stitch {
+    height: 2px; opacity: 1;
+    background: linear-gradient(90deg, #8fa8f2 0 9px, transparent 9px 17px) 0 0 / 17px 2px repeat-x;
+    -webkit-mask: linear-gradient(90deg, transparent, #000 20%, #000 80%, transparent);
+    mask: linear-gradient(90deg, transparent, #000 20%, #000 80%, transparent);
+  }
+
+  /* the header floats: a glass capsule, not a bar */
+  .orbit-bar {
+    margin: 10px 10px 0; border-radius: 22px;
+    box-shadow: inset 0 1px 0 rgb(255 255 255 / 0.1), 0 0 0 1px var(--glass-line), 0 18px 40px -20px rgb(0 0 0 / 0.9);
+  }
+  .orbit-bar nav.bg-white { background: rgb(10 14 46 / 0.97) !important; }
+
+  /* hologram: the tailor's balance */
+  .holo {
+    position: relative; isolation: isolate; border-radius: 28px;
+    background:
+      radial-gradient(120% 90% at 100% 0%, rgb(61 107 255 / 0.45), transparent 60%),
+      linear-gradient(145deg, rgb(28 35 102 / 0.9), rgb(7 11 36 / 0.95));
+    box-shadow: 0 30px 80px -30px rgb(61 107 255 / 0.6), inset 0 1px 0 rgb(255 255 255 / 0.12);
+  }
+  .holo::before {
+    content: ""; position: absolute; inset: 0; z-index: -1; border-radius: inherit; padding: 1px;
+    background: conic-gradient(from var(--holo-a, 0deg), rgb(143 168 242 / 0.1), rgb(143 168 242 / 0.8), rgb(232 85 62 / 0.6), rgb(143 168 242 / 0.1) 40%, rgb(143 168 242 / 0.1));
+    -webkit-mask: linear-gradient(#000 0 0) content-box, linear-gradient(#000 0 0); -webkit-mask-composite: xor;
+    mask: linear-gradient(#000 0 0) content-box exclude, linear-gradient(#000 0 0);
+    animation: holo-spin 9s linear infinite;
+  }
+  @property --holo-a { syntax: "<angle>"; initial-value: 0deg; inherits: false; }
+  @keyframes holo-spin { to { --holo-a: 360deg; } }
+  .holo .big { font-family: var(--font-outfit), sans-serif; font-weight: 500; letter-spacing: -0.02em;
+    background: linear-gradient(180deg, #fff, #b9c8ff); -webkit-background-clip: text; background-clip: text; color: transparent; }
+  .holo .thread-print { filter: drop-shadow(0 0 6px rgb(143 168 242 / 0.7)); }
+
+  :focus-visible { outline: 2px solid #8fa8f2; outline-offset: 3px; border-radius: 10px; }
+
+  @media (prefers-reduced-motion: reduce) {
+    body::before, .bg-indigo-brand::after, .bg-indigo-brand::before, .holo::before { animation: none; }
+  }
+}

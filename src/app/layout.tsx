@@ -13,17 +13,26 @@ const gamila = localFont({
   display: "swap",
 });
 
+const outfit = localFont({
+  src: [
+    { path: "../../assets/fonts/outfit/Outfit-Regular.ttf", weight: "400" },
+    { path: "../../assets/fonts/outfit/Outfit-Medium.ttf", weight: "500" },
+  ],
+  variable: "--font-outfit",
+  display: "swap",
+});
+
 export const metadata: Metadata = {
   title: "سحاب",
   description: "نظام مصنع سحاب لإدارة إنتاج الخياطين",
   icons: { icon: "/brand/sahab-symbol-small.svg", apple: "/icons/icon-192.png" },
 };
 
-export const viewport: Viewport = { themeColor: "#1C2366" };
+export const viewport: Viewport = { themeColor: "#04061A" };
 
 export default function RootLayout({ children }: Readonly<{ children: React.ReactNode }>) {
   return (
-    <html lang="ar" dir="rtl" className={gamila.variable}>
+    <html lang="ar" dir="rtl" className={`${gamila.variable} ${outfit.variable}`}>
       <body className="font-sans antialiased">{children}</body>
     </html>
   );
