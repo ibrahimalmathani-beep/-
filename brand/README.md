@@ -17,6 +17,7 @@
 | `sahab-logo-tagline.svg` | مع عبارة «مصنع خياطة»، للسندات والتقارير |
 | `sahab-logo-mono.svg` / `-mono-white.svg` | لون واحد: نيلي للأختام والطباعة الحرارية، أبيض على السماوي والمرجاني |
 | `sahab-mark.svg` / `-mark-reverse.svg` | الرمز وحده |
+| `sahab-logo-compact-reverse.svg` | الشعار الأفقي بالرمز المبسط، لرأس التطبيق وأي مقاس ارتفاعه أقل من 48px |
 | `sahab-mark-small.svg` | الرمز المبسط لأقل من 32px: خيط واحد متصل لكل إبرة، بلا غرز جارية وبلا ثقوب |
 | `sahab-symbol.svg` | أيقونة التطبيق ورسائل الواتساب، على التدرج |
 | `sahab-symbol-maskable.svg` | أيقونة PWA بلا زوايا دائرية |

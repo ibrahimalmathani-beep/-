@@ -25,7 +25,6 @@ export default async function ReviewList({ searchParams }: { searchParams: Promi
                 </div>
                 <p className="mt-1">{e.lines.map((l) => `${l.itemName} × ${l.qtySubmitted}`).join("، ")}</p>
                 <p className="mt-1 text-sm text-stone-500">أُرسل <DateTime d={e.createdAt} /></p>
-                <div className="stitch mt-3" aria-hidden />
               </Link>
             </li>
           ))}

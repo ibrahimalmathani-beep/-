@@ -207,10 +207,10 @@ def name_block(ink, latin_ink, tagline=None):
     return svg, aw, h
 
 
-def horizontal(uid, style, tagline=None):
+def horizontal(uid, style, tagline=None, small=False):
     ink = {"color": INDIGO, "reverse": WHITE, "mono": INDIGO, "mono-white": WHITE}[style]
     sub = {"color": INDIGO, "reverse": MIST, "mono": INDIGO, "mono-white": WHITE}[style]
-    defs, sym, (x0, y0, x1, y1) = symbol(uid, style)
+    defs, sym, (x0, y0, x1, y1) = symbol(uid, style, small)
     nb, nw, nh = name_block(ink, sub, tagline)
     sh = y1 - y0
     # The mark's weight sits low (the bowl) and the name's sits high, so the mark is set a little smaller
@@ -299,6 +299,7 @@ def main():
         "sahab-logo-animated.svg": animated(horizontal("sla", "reverse")),
         "sahab-logo-mono.svg": horizontal("slm", "mono"),
         "sahab-logo-mono-white.svg": horizontal("slw", "mono-white"),
+        "sahab-logo-compact-reverse.svg": horizontal("slc", "reverse", small=True),  # app header, ~40px tall
         "sahab-logo-tagline.svg": horizontal("slt", "color", tagline="مصنع خياطة"),
         "sahab-logo-vertical.svg": vertical("sv", "color"),
         "sahab-logo-vertical-reverse.svg": vertical("svr", "reverse"),

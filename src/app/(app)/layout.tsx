@@ -42,7 +42,7 @@ export default async function AppLayout({ children }: { children: React.ReactNod
           </details>
           <Link href="/home" aria-label="الرئيسية">
             {/* eslint-disable-next-line @next/next/no-img-element */}
-            <img src="/brand/sahab-logo-reverse.svg" alt="سحاب" className="h-9 w-auto" />
+            <img src="/brand/sahab-logo-compact-reverse.svg" alt="سحاب" className="h-10 w-auto" />
           </Link>
           <Link href="/notifications" className="relative flex min-h-11 min-w-11 items-center justify-center rounded-lg hover:bg-white/10" aria-label={`الإشعارات${unread ? ` (${unread} جديد)` : ""}`}>
             <Icon name="bell" size={24} />
